@@ -22,7 +22,6 @@ void RenderRadar(ImDrawList*& radarDrawList, ImVec2& radarCenter, float& radarRa
 
     ImGui::SetNextWindowSize(ImVec2(250, 250), ImGuiCond_FirstUseEver);
     static bool radarOpen = true;
-    bool radarEnabled = cfg::radar_enabled.load();
     ImGui::Begin("Radar", &radarOpen, radarFlags);
     if (!radarOpen) {
         cfg::radar_enabled.store(false);
@@ -52,8 +51,8 @@ void RenderRadar(ImDrawList*& radarDrawList, ImVec2& radarCenter, float& radarRa
 void RenderRadarViewCone(ImDrawList* radarDrawList, const ImVec2& radarCenter, float radarRadius, const Matrix4& viewMatrix) {
     if (!cfg::radar_enabled || !radarDrawList) return;
 
-    float lookX = viewMatrix.data[12];
-    float lookZ = viewMatrix.data[14];
+    float lookX = -viewMatrix.data[2];
+    float lookZ = -viewMatrix.data[10];
     float mag = sqrtf(lookX * lookX + lookZ * lookZ);
     if (mag > 0.001f) {
         lookX /= mag;

@@ -4,6 +4,7 @@
 #include "../Common/GameState.h"
 #include "../Core/OffsetsSync.h"
 #include <dwmapi.h>
+#include <thread>
 #include <iostream>
 
 #include "imgui_impl_win32.h"
@@ -156,7 +157,6 @@ void Overlay::RenderMenu(bool& menuOpen) {
                     UI::Checkbox("Draw Health", cfg::esp_health);
                     UI::Checkbox("Draw Distance", cfg::esp_distance);
                     UI::Checkbox("Draw Tracers", cfg::esp_lines);
-                    UI::Checkbox("Draw Skeleton", cfg::esp_skeleton);
                     UI::Checkbox("Draw Head Dot", cfg::esp_head);
                     ImGui::Spacing();
                     ImGui::TextColored(Styles::TextDim, "Colors");
@@ -186,12 +186,16 @@ void Overlay::RenderMenu(bool& menuOpen) {
 
                 if (ImGui::Button("Set Custom Version", ImVec2(-1, 0))) {
                     std::string input(cfg::manual_version_buffer);
-                    if (!input.empty() && IsVersionValid(input)) {
-                        FetchOffsets(input);
+                    if (!input.empty()) {
+                        std::thread([input] {
+                            if (IsVersionValid(input)) FetchOffsets(input);
+                        }).detach();
                     }
                 }
                 if (ImGui::Button("Reset to Auto-Fetch", ImVec2(-1, 0))) {
-                    FetchOffsets(GetLatestRobloxVersionHash());
+                    std::thread([] {
+                        FetchOffsets(GetLatestRobloxVersionHash());
+                    }).detach();
                 }
                 UI::EndCollapsibleChild();
             }
@@ -208,20 +212,18 @@ void Overlay::RenderMenu(bool& menuOpen) {
             }
         }
         else if (currentTab == 2 && UI::IsTabContentVisible(2)) {
-            if (UI::BeginCollapsibleChild("Aimbot Settings", 220.0f)) {
+            if (UI::BeginCollapsibleChild("Aimbot Settings", 310.0f)) {
                 UI::Checkbox("Enable Legit Aimbot", cfg::aim_enabled);
                 if (cfg::aim_enabled.load()) {
                     UI::AnimatedSeparator();
+                    UI::Checkbox("Movement Prediction", cfg::aim_prediction);
+                    UI::Checkbox("Auto Calibrate Sensitivity", cfg::aim_auto_calibrate);
                     UI::Checkbox("Draw FOV Circle", cfg::aim_draw_fov);
-                    
                     float f_fov = cfg::aim_fov.load();
                     if (UI::SliderFloat("FOV Radius", &f_fov, 10.0f, 400.0f, "%.0f px")) cfg::aim_fov.store(f_fov);
                     
                     float f_smooth = cfg::aim_smooth.load();
-                    if (UI::SliderFloat("Smoothness", &f_smooth, 1.0f, 20.0f, "%.1f")) cfg::aim_smooth.store(f_smooth);
-
-                    float f_sens = cfg::aim_sens.load();
-                    if (UI::SliderFloat("Game Sensitivity", &f_sens, 0.1f, 2.0f, "%.2f")) cfg::aim_sens.store(f_sens);
+                    if (UI::SliderFloat("Smoothness", &f_smooth, 1.0f, 50.0f, "%.1f")) cfg::aim_smooth.store(f_smooth);
 
                     ImGui::Spacing();
                     ImGui::TextColored(Styles::TextDim, "Ignore Names:");

@@ -1,49 +1,50 @@
 #pragma once
 #include <cstdint>
+#include <atomic>
 
 namespace offsets {
-    inline uintptr_t FakeDataModelPointer = 0x8c45bf8;
-    inline uintptr_t RealDataModel = 0x1d8;
-    inline uintptr_t GameLoaded = 0x5c0;
+    inline std::atomic<uintptr_t> FakeDataModelPointer = 0x9b1ef88;
+    inline std::atomic<uintptr_t> RealDataModel = 0x1f8;
+    inline std::atomic<uintptr_t> GameLoaded = 0x5e8;
 
-    inline uintptr_t VisualEnginePointer = 0x8282058;
-    inline uintptr_t ViewMatrix = 0x180;
+    inline std::atomic<uintptr_t> VisualEnginePointer = 0x8d17838;
+    inline std::atomic<uintptr_t> ViewMatrix = 0x1b0;
 
-    inline uintptr_t Children = 0x78;
-    inline uintptr_t NameContainer = 0x70;
-    inline uintptr_t Name = 0x8;
-    inline uintptr_t StringLength = 0x10;
+    inline std::atomic<uintptr_t> Children = 0x70;
+    inline std::atomic<uintptr_t> NameContainer = 0x68;
+    inline std::atomic<uintptr_t> Name = 0x0;
+    inline std::atomic<uintptr_t> StringLength = 0x10;
 
-    inline uintptr_t LocalPlayer = 0x130;
-    inline uintptr_t ModelInstance = 0x298;
+    inline std::atomic<uintptr_t> LocalPlayer = 0x118;
+    inline std::atomic<uintptr_t> ModelInstance = 0x2d0;
 
-    inline uintptr_t Health = 0x190;
-    inline uintptr_t MaxHealth = 0x1a8;
-    inline uintptr_t Walkspeed = 0x1d0;
-    inline uintptr_t WalkspeedCheck = 0x3bc;
-    inline uintptr_t MoveDirection = 0x140;
-    inline uintptr_t PlatformStand = 0x1dc;
+    inline std::atomic<uintptr_t> Health = 0x184;
+    inline std::atomic<uintptr_t> MaxHealth = 0x1a0;
+    inline std::atomic<uintptr_t> Walkspeed = 0x1c8;
+    inline std::atomic<uintptr_t> WalkspeedCheck = 0x39c;
+    inline std::atomic<uintptr_t> MoveDirection = 0x134;
+    inline std::atomic<uintptr_t> PlatformStand = 0x1d5;
 
-    inline uintptr_t Primitive = 0x188;
-    inline uintptr_t Position = 0xec;
-    inline uintptr_t ValueBaseValue = 0x50;
+    inline std::atomic<uintptr_t> Primitive = 0x178;
+    inline std::atomic<uintptr_t> Position = 0xd4;
+    inline std::atomic<uintptr_t> ValueBaseValue = 0x50;
 
-    inline uintptr_t PrimFlags = 0x1b6;
-    inline uintptr_t AssemblyLinearVelocity = 0xf8;
+    inline std::atomic<uintptr_t> PrimFlags = 0x1be;
+    inline std::atomic<uintptr_t> AssemblyLinearVelocity = 0xe0;
 
-    inline uintptr_t Workspace = 0x158;
-    inline uintptr_t CurrentCamera = 0x498;
-    inline uintptr_t CameraRotation = 0xd8;
-    inline uintptr_t FieldOfView = 0x140;
+    inline std::atomic<uintptr_t> Workspace = 0x168;
+    inline std::atomic<uintptr_t> CurrentCamera = 0x4b0;
+    inline std::atomic<uintptr_t> CameraRotation = 0xc0;
+    inline std::atomic<uintptr_t> FieldOfView = 0x128;
 
-    inline uintptr_t Lighting_Brightness = 0x120;
-    inline uintptr_t Lighting_ClockTime = 0x1b8;
-    inline uintptr_t Lighting_FogEnd = 0x134;
-    inline uintptr_t Lighting_GlobalShadows = 0x148;
-    inline uintptr_t Lighting_Ambient = 0xd8;
-    inline uintptr_t Lighting_OutdoorAmbient = 0x108;
-    inline uintptr_t Lighting_ColorShift_Top = 0xe4;
-    inline uintptr_t Lighting_ColorShift_Bottom = 0xf0;
-    inline uintptr_t Lighting_EnvironmentDiffuseScale = 0x124;
-    inline uintptr_t Lighting_EnvironmentSpecularScale = 0x128;
+    inline std::atomic<uintptr_t> Lighting_Brightness = 0x104;
+    inline std::atomic<uintptr_t> Lighting_ClockTime = 0xb0;
+    inline std::atomic<uintptr_t> Lighting_FogEnd = 0x118;
+    inline std::atomic<uintptr_t> Lighting_GlobalShadows = 0x134;
+    inline std::atomic<uintptr_t> Lighting_Ambient = 0xb8;
+    inline std::atomic<uintptr_t> Lighting_OutdoorAmbient = 0xe8;
+    inline std::atomic<uintptr_t> Lighting_ColorShift_Top = 0xc4;
+    inline std::atomic<uintptr_t> Lighting_ColorShift_Bottom = 0xd0;
+    inline std::atomic<uintptr_t> Lighting_EnvironmentDiffuseScale = 0x108;
+    inline std::atomic<uintptr_t> Lighting_EnvironmentSpecularScale = 0x10c;
 }

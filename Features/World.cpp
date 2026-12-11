@@ -11,7 +11,7 @@ void AspectRatioThread() {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 
     uintptr_t cachedCamera = 0;
-    DWORD lastUpdate = 0;
+    ULONGLONG lastUpdate = 0;
     bool wasEnabled = false;
 
     while (true) {
@@ -21,25 +21,25 @@ void AspectRatioThread() {
             continue;
         }
 
-        if (GetTickCount() - lastUpdate > 1500 || cachedCamera == 0) {
-            uintptr_t fakeDataModel = mem.Read<uintptr_t>(mem.BaseAddress + offsets::FakeDataModelPointer);
+        if (GetTickCount64() - lastUpdate > 1500 || cachedCamera == 0) {
+            uintptr_t fakeDataModel = mem.Read<uintptr_t>(mem.BaseAddress + offsets::FakeDataModelPointer.load());
             if (fakeDataModel) {
-                uintptr_t dataModel = mem.Read<uintptr_t>(fakeDataModel + offsets::RealDataModel);
+                uintptr_t dataModel = mem.Read<uintptr_t>(fakeDataModel + offsets::RealDataModel.load());
                 if (dataModel) {
-                    uintptr_t workspace = mem.Read<uintptr_t>(dataModel + offsets::Workspace);
+                    uintptr_t workspace = mem.Read<uintptr_t>(dataModel + offsets::Workspace.load());
                     if (!workspace) workspace = FindFirstClass(dataModel, "Workspace");
 
                     if (workspace) {
-                        cachedCamera = mem.Read<uintptr_t>(workspace + offsets::CurrentCamera);
+                        cachedCamera = mem.Read<uintptr_t>(workspace + offsets::CurrentCamera.load());
                     }
                 }
             }
-            lastUpdate = GetTickCount();
+            lastUpdate = GetTickCount64();
         }
 
         if (cfg::aspect_ratio_enabled && cachedCamera) {
             wasEnabled = true;
-            Matrix3x3 rot = mem.Read<Matrix3x3>(cachedCamera + offsets::CameraRotation);
+            Matrix3x3 rot = mem.Read<Matrix3x3>(cachedCamera + offsets::CameraRotation.load());
 
             float right_len_sq = rot.r00 * rot.r00 + rot.r10 * rot.r10 + rot.r20 * rot.r20;
 
@@ -52,7 +52,7 @@ void AspectRatioThread() {
                 rot.r10 *= scale;
                 rot.r20 *= scale;
 
-                mem.Write<Matrix3x3>(cachedCamera + offsets::CameraRotation, rot);
+                mem.Write<Matrix3x3>(cachedCamera + offsets::CameraRotation.load(), rot);
             }
         }
         else if (wasEnabled && cachedCamera) {

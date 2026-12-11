@@ -556,4 +556,4 @@ namespace UI {
         ImGui::End();
     }
 
-} // namespace UI
+} // namespace ui

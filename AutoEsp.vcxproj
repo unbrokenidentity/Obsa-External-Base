@@ -187,7 +187,6 @@
     <ClInclude Include="ImGui\imstb_truetype.h" />
     <ClInclude Include="Overlay\Overlay.h" />
     <ClInclude Include="SDK\RobloxSDK.h" />
-    <ClInclude Include="UI.h" />
     <ClInclude Include="UI\UI.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

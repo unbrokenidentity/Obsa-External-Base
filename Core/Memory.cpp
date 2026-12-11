@@ -16,7 +16,7 @@ bool Memory::Attach(const wchar_t* ProcessName) {
 
                 if (hProcess) {
                     BaseAddress = GetModuleBase(entry.th32ProcessID, ProcessName);
-                    std::cout << "[+] Attached to Roblox successfully!" << std::endl;
+                    std::cout << "attached to roblox successfully" << std::endl;
 
                     HMODULE ntdll = GetModuleHandleW(OBF_WSTR(L"ntdll.dll"));
                     if (!ntdll) ntdll = LoadLibraryW(OBF_WSTR(L"ntdll.dll"));
@@ -73,7 +73,7 @@ std::string Memory::ReadString(uintptr_t address, int length) {
 
 std::string Memory::ReadRobloxString(uintptr_t address) {
     if (!hProcess || address < 0x1000) return "";
-    size_t length = Read<size_t>(address + offsets::StringLength);
+    size_t length = Read<size_t>(address + offsets::StringLength.load());
     if (length > 200) length = 0;
     if (length >= 16) {
         uintptr_t ptr = Read<uintptr_t>(address);
@@ -81,6 +81,7 @@ std::string Memory::ReadRobloxString(uintptr_t address) {
         return ReadString(ptr, (int)length);
     }
     else {
-        return ReadString(address, (int)length > 0 ? (int)length : 15);
+        if (length == 0) return "";
+        return ReadString(address, (int)length);
     }
 }

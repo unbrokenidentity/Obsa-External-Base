@@ -52,19 +52,19 @@ void BackgroundWorker() {
             continue;
         }
 
-        uintptr_t fakeDataModel = mem.Read<uintptr_t>(mem.BaseAddress + offsets::FakeDataModelPointer);
-        uintptr_t dataModel = fakeDataModel ? mem.Read<uintptr_t>(fakeDataModel + offsets::RealDataModel) : 0;
-        uintptr_t visualEngine = mem.Read<uintptr_t>(mem.BaseAddress + offsets::VisualEnginePointer);
+        uintptr_t fakeDataModel = mem.Read<uintptr_t>(mem.BaseAddress + offsets::FakeDataModelPointer.load());
+        uintptr_t dataModel = fakeDataModel ? mem.Read<uintptr_t>(fakeDataModel + offsets::RealDataModel.load()) : 0;
+        uintptr_t visualEngine = mem.Read<uintptr_t>(mem.BaseAddress + offsets::VisualEnginePointer.load());
 
         if (dataModel && visualEngine) {
-            bool isGameLoaded = mem.Read<bool>(dataModel + offsets::GameLoaded);
+            bool isGameLoaded = mem.Read<bool>(dataModel + offsets::GameLoaded.load());
 
             if (isGameLoaded) {
-                Matrix4 viewMatrix = mem.Read<Matrix4>(visualEngine + offsets::ViewMatrix);
+                Matrix4 viewMatrix = mem.Read<Matrix4>(visualEngine + offsets::ViewMatrix.load());
 
                 uintptr_t playersService = FindFirstClass(dataModel, "Players");
                 uintptr_t lightingObj = FindFirstClass(dataModel, "Lighting");
-                uintptr_t workspaceObj = mem.Read<uintptr_t>(dataModel + offsets::Workspace);
+                uintptr_t workspaceObj = mem.Read<uintptr_t>(dataModel + offsets::Workspace.load());
                 if (!workspaceObj) workspaceObj = FindFirstClass(dataModel, "Workspace");
 
                 UpdateLighting(lightingObj);
@@ -74,9 +74,9 @@ void BackgroundWorker() {
                 Vector3 localPos = { 0, 0, 0 };
 
                 if (playersService) {
-                    localPlayer = mem.Read<uintptr_t>(playersService + offsets::LocalPlayer);
+                    localPlayer = mem.Read<uintptr_t>(playersService + offsets::LocalPlayer.load());
                     if (localPlayer) {
-                        localChar = mem.Read<uintptr_t>(localPlayer + offsets::ModelInstance);
+                        localChar = mem.Read<uintptr_t>(localPlayer + offsets::ModelInstance.load());
                         if (!localChar && workspaceObj) {
                             std::string localName = GetInstanceName(localPlayer);
                             if (!localName.empty()) localChar = FindFirstChild(workspaceObj, localName);
@@ -92,7 +92,7 @@ void BackgroundWorker() {
                     static std::vector<uintptr_t> bgPlayers;
                     GetChildren(playersService, bgPlayers);
 
-                    // Collect player names first for movement/teleport
+                    // collect player names first for movement/teleport
                     for (uintptr_t player : bgPlayers) {
                         std::string pName = GetInstanceName(player);
                         if (!pName.empty()) newNames.push_back(pName);
@@ -105,30 +105,30 @@ void BackgroundWorker() {
                         std::string pName = GetInstanceName(player);
                         if (pName.empty()) continue;
 
-                        uintptr_t character = mem.Read<uintptr_t>(player + offsets::ModelInstance);
+                        uintptr_t character = mem.Read<uintptr_t>(player + offsets::ModelInstance.load());
                         if (!character && workspaceObj) character = FindFirstChild(workspaceObj, pName);
                         if (!character) continue;
 
                         uintptr_t rootPart = FindFirstChild(character, "HumanoidRootPart");
                         if (!rootPart) continue;
-                        uintptr_t prim = mem.Read<uintptr_t>(rootPart + offsets::Primitive);
+                        uintptr_t prim = mem.Read<uintptr_t>(rootPart + offsets::Primitive.load());
                         if (!prim) continue;
-                        Vector3 rPos = mem.Read<Vector3>(prim + offsets::Position);
+                        Vector3 rPos = mem.Read<Vector3>(prim + offsets::Position.load());
 
                         uintptr_t humanoid = FindFirstChild(character, "Humanoid");
                         float hp = 100.0f, maxHp = 100.0f;
                         if (humanoid) {
-                            hp = mem.Read<float>(humanoid + offsets::Health);
-                            maxHp = mem.Read<float>(humanoid + offsets::MaxHealth);
+                            hp = mem.Read<float>(humanoid + offsets::Health.load());
+                            maxHp = mem.Read<float>(humanoid + offsets::MaxHealth.load());
                         }
 
                         Vector3 hPos = {0,0,0};
                         bool hasH = false;
                         uintptr_t realHead = FindFirstChild(character, "Head");
                         if (realHead) {
-                            uintptr_t hPrim = mem.Read<uintptr_t>(realHead + offsets::Primitive);
+                            uintptr_t hPrim = mem.Read<uintptr_t>(realHead + offsets::Primitive.load());
                             if (hPrim) {
-                                hPos = mem.Read<Vector3>(hPrim + offsets::Position);
+                                hPos = mem.Read<Vector3>(hPrim + offsets::Position.load());
                                 hasH = true;
                             }
                         }
@@ -174,7 +174,7 @@ int main() {
 
     ShowWindow(consoleWnd, SW_SHOW);
     SetForegroundWindow(consoleWnd);
-    std::cout << "[!] Press 'END' to hide/show this console window. Launch roblox for start." << std::endl;
+    std::cout << "press 'END' to hide/show this console window. launch roblox for start." << std::endl;
 
     std::thread aspectThread(AspectRatioThread);
     aspectThread.detach();
@@ -239,7 +239,7 @@ int main() {
                 exStyle &= ~WS_EX_TRANSPARENT;
                 SetWindowLong(g_Overlay.hwnd, GWL_EXSTYLE, exStyle);
                 
-                // Force overlay to front and activate it
+                // force overlay to front and activate it
                 SetWindowPos(g_Overlay.hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
                 SetActiveWindow(g_Overlay.hwnd);
                 SetForegroundWindow(g_Overlay.hwnd);
@@ -253,7 +253,7 @@ int main() {
             lastMenuOpen = menuOpen;
         }
 
-        // Process keybinds for hotkey toggling
+        // process keybinds for hotkey toggling
         UI::ProcessKeybinds();
 
         ImGui_ImplDX11_NewFrame();
@@ -274,10 +274,20 @@ int main() {
                 int x = rect.left;
                 int y = rect.top;
 
-                if (g_Overlay.screenWidth != width || g_Overlay.screenHeight != height) {
+                bool sizeChanged = (g_Overlay.screenWidth != width || g_Overlay.screenHeight != height);
+
+                // always follow the target window position/size so the overlay stays aligned
+                // even when the window is dragged without being resized.
+                SetWindowPos(g_Overlay.hwnd, HWND_TOPMOST, x, y, width, height, SWP_NOREDRAW | SWP_NOACTIVATE);
+
+                if (sizeChanged) {
                     g_Overlay.screenWidth = width;
                     g_Overlay.screenHeight = height;
-                    SetWindowPos(g_Overlay.hwnd, HWND_TOPMOST, x, y, width, height, SWP_NOREDRAW);
+                    // recreate the dxgi back buffers so rendering isnt stretched/distorted
+                    g_Overlay.pd3dDeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+                    g_Overlay.CleanupRenderTarget();
+                    g_Overlay.pSwapChain->ResizeBuffers(2, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
+                    g_Overlay.CreateRenderTarget();
                 }
             }
         }
@@ -293,15 +303,15 @@ int main() {
                 if (mem.Attach(OBF_WSTR(L"RobloxPlayerBeta.exe"))) {
                     std::string liveVersion = GetLatestRobloxVersionHash();
                     if (!liveVersion.empty() && liveVersion.find("version-") != std::string::npos) {
-                        std::cout << "[INFO] Live Roblox version from API: " << liveVersion << std::endl;
+                        std::cout << "live Roblox version from API: " << liveVersion << std::endl;
                         FetchOffsets(liveVersion);
                         std::cout << std::endl;
-                        std::cout << "[!] If ESP is not working, make sure you are on the latest Roblox version." << std::endl;
-                        std::cout << "    Download link: https://rdd.weao.gg/?channel=LIVE&binaryType=WindowsPlayer&version=" << liveVersion << "&includeLauncher=true&parallelDownloads=false" << std::endl;
+                        std::cout << "if external is not working, make sure you are on the latest Roblox version." << std::endl;
+                        std::cout << "    download link: https://rdd.weao.gg/?channel=LIVE&binaryType=WindowsPlayer&version=" << liveVersion << "&includeLauncher=true&parallelDownloads=false" << std::endl;
                         std::cout << std::endl;
                     }
                     else {
-                        std::cout << "[WARN] Could not fetch version from API, fetching latest offsets..." << std::endl;
+                        std::cout << "could not fetch version from API, fetching latest offsets" << std::endl;
                         FetchOffsets("");
                     }
                 }
@@ -312,36 +322,50 @@ int main() {
 
                 if (!snapshot.isLoaded) {
                     if (robloxVisible)
-                        drawList->AddText(ImVec2(20, 20), ImColor(0, 255, 255), "Roblox is open. Waiting for Place to Load...");
+                        drawList->AddText(ImVec2(20, 20), ImColor(0, 255, 255), "roblox is open. Waiting for place to load");
                 }
                 else {
+                    static PIDController aimPid;
+                    static std::vector<TargetHistory> targetHistory;
+                    
                     AimbotContext aimCtx;
                     aimCtx.screenCenterX = g_Overlay.screenWidth / 2.0f;
                     aimCtx.screenCenterY = g_Overlay.screenHeight / 2.0f;
+                    aimCtx.localPos = snapshot.localPos;
+                    aimCtx.viewMatrix = snapshot.viewMatrix;
 
                     if (cfg::esp_enabled && robloxVisible) {
                         RenderRadarViewCone(radarDrawList, radarCenter, radarRadius, snapshot.viewMatrix);
 
-                        if (cfg::aim_enabled && cfg::aim_draw_fov) {
+                        for (const auto& cached : snapshot.entities) {
+                            RenderEntityESP(drawList, cached, snapshot.localPos, snapshot.viewMatrix, g_Overlay.screenWidth, g_Overlay.screenHeight);
+                            RenderRadarEntity(radarDrawList, radarCenter, radarRadius, cached.rootPos, snapshot.localPos, cached.name);
+                        }
+                    }
+
+                    if (cfg::aim_enabled && robloxVisible) {
+                        if (cfg::aim_draw_fov) {
                             drawList->AddCircle(ImVec2(aimCtx.screenCenterX, aimCtx.screenCenterY), cfg::aim_fov, ImColor(255, 255, 255, 100), 64, 1.0f);
                         }
 
                         for (const auto& cached : snapshot.entities) {
-                            RenderEntityESP(drawList, cached, snapshot.localPos, snapshot.viewMatrix, g_Overlay.screenWidth, g_Overlay.screenHeight);
-                            RenderRadarEntity(radarDrawList, radarCenter, radarRadius, cached.rootPos, snapshot.localPos, cached.name);
+                            if (!cached.hasHead) continue;
 
-                            if (cached.hasHead) {
-                                ProcessAimbotTarget(cached.name, cached.headPos, snapshot.localPos, snapshot.viewMatrix, g_Overlay.screenWidth, g_Overlay.screenHeight, aimCtx);
+                            Vector2 screenHead;
+                            float headDepth;
+                            if (WorldToScreen(cached.headPos, screenHead, headDepth, snapshot.viewMatrix, g_Overlay.screenWidth, g_Overlay.screenHeight)) {
+                                UpdateTargetHistory(cached.name, cached.headPos, screenHead, targetHistory);
+                                ProcessAimbotTarget(cached.name, cached.headPos, snapshot.localPos, snapshot.viewMatrix, g_Overlay.screenWidth, g_Overlay.screenHeight, aimCtx, targetHistory, 0);
                             }
                         }
                     }
 
-                    ApplyAimbot(aimCtx);
+                    ApplyAimbot(aimCtx, aimPid, targetHistory);
                 }
             }
             else {
                 if (robloxVisible)
-                    drawList->AddText(ImVec2(20, 20), ImColor(255, 255, 0), "Waiting for Memory access... (Run as Admin)");
+                    drawList->AddText(ImVec2(20, 20), ImColor(255, 255, 0), "waiting for memory access (run as admin)");
             }
         }
         else {
@@ -350,10 +374,10 @@ int main() {
 
         g_Overlay.RenderMenu(menuOpen);
 
-        // Render keybind popup (if open)
+        // render keybind popup (if open)
         UI::RenderKeybindPopup();
 
-        // Render toast notifications in bottom-right corner
+        // render toast notifications in bottom right corner
         UI::RenderNotifications();
 
         ImGui::Render();

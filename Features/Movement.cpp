@@ -19,7 +19,7 @@ void UpdateMovement(uintptr_t localPlayer, uintptr_t localChar, uintptr_t worksp
     static int tpFrames = 0;
     static Vector3 tpTargetPos;
 
-    // Airstuck
+    // airstuck
     static Vector3 stuckPos;
     static bool isStuck = false;
 
@@ -32,7 +32,7 @@ void UpdateMovement(uintptr_t localPlayer, uintptr_t localChar, uintptr_t worksp
         isStuck = false;
     }
 
-    // Infinite jump
+    // infinite jump
     static bool wasSpacePressed = false;
     bool isSpacePressed = (GetAsyncKeyState(VK_SPACE) & 0x8000);
     if (cfg::infjump_enabled && isSpacePressed && !wasSpacePressed && !isStuck) {
@@ -42,7 +42,7 @@ void UpdateMovement(uintptr_t localPlayer, uintptr_t localChar, uintptr_t worksp
     }
     wasSpacePressed = isSpacePressed;
 
-    // Teleport to player
+    // teleport to player
     if (cfg::execute_player_tp) {
         cfg::execute_player_tp = false;
         if (!playerNames.empty() && cfg::selected_player_idx < (int)playerNames.size()) {
@@ -86,7 +86,7 @@ void UpdateMovement(uintptr_t localPlayer, uintptr_t localChar, uintptr_t worksp
         tpFrames--;
     }
 
-    // Walkspeed
+    // walkspeed
     static bool wasWalkspeedModified = false;
     uintptr_t localHumanoid = FindFirstChild(localChar, "Humanoid");
 
@@ -103,7 +103,7 @@ void UpdateMovement(uintptr_t localPlayer, uintptr_t localChar, uintptr_t worksp
         }
     }
 
-    // Noclip
+    // noclip
     static bool wasNoclip = false;
     if (cfg::noclip_enabled) {
         std::vector<uintptr_t> ncChildren;
